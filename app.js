@@ -6,6 +6,12 @@
   function done(id){return !!(store.d[id]||store.m[id]||store.w[id]);}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
   var root=document.documentElement,body=document.body;
+  // 完形练习与现有阅读记录分开，保留原有统计和同步逻辑。
+  var toc=document.querySelector('.toc');
+  if(toc&&!document.getElementById('cloze-link')){var link=document.createElement('a');link.id='cloze-link';link.className='toc-ch';link.href='cloze.html';link.textContent='📝 完形填空 · 2007–2026';toc.insertBefore(link,toc.firstChild);}
+  var hero=document.querySelector('.hero');
+  if(hero){var entry=document.createElement('p');entry.innerHTML='<a href="cloze.html" style="font-weight:700">📝 开始完形填空练习 →</a> <span style="color:var(--mute)">2007–2026 · 文章与题目并排</span>';hero.appendChild(entry);}
+
   var btn=document.getElementById('navtoggle');
   function mobile(){return window.matchMedia('(max-width:900px)').matches;}
   if(btn)btn.addEventListener('click',function(){
