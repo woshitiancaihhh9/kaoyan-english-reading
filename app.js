@@ -28,8 +28,10 @@
   // 完形练习与现有阅读记录分开，保留原有统计和同步逻辑。
   var toc=document.querySelector('.toc');
   if(toc&&!document.getElementById('cloze-link')){var link=document.createElement('a');link.id='cloze-link';link.className='toc-ch';link.href='cloze.html';link.textContent='📝 完形填空 · 2007–2026';toc.insertBefore(link,toc.firstChild);}
+  if(toc&&!document.getElementById('translation-link')){var tr=document.createElement('a');tr.id='translation-link';tr.className='toc-ch';tr.href='translation.html';tr.textContent='✍️ 英译汉 Part C · 2007–2026';toc.insertBefore(tr,toc.firstChild);}
   var hero=document.querySelector('.hero');
   if(hero){var entry=document.createElement('p');entry.innerHTML='<a href="cloze.html" style="font-weight:700">📝 开始完形填空练习 →</a> <span style="color:var(--mute)">2007–2026 · 文章与题目并排</span>';hero.appendChild(entry);}
+  if(hero){var te=document.createElement('p');te.innerHTML='<a href="translation.html" style="font-weight:700">✍️ 开始 Part C 英译汉练习 →</a> <span style="color:var(--mute)">2007–2026 · 原文及划线题</span>';hero.appendChild(te);}
 
   var btn=document.getElementById('navtoggle');
   function mobile(){return window.matchMedia('(max-width:900px)').matches;}
