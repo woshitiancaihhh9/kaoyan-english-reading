@@ -23,6 +23,7 @@
     questions.innerHTML=visible.length?visible.map(function(q){var t=record(y,q.n);var cause='<option value="">错因…</option>'+causes.map(function(c){return '<option'+(t.cause===c?' selected':'')+'>'+escape(c)+'</option>'}).join('');
       return '<div class="q" id="q'+q.n+'"><div class="qhead"><div class="qtitle"><span class="qnum">第 '+q.n+' 题</span></div><div class="qactions"><span class="manual-label">手动设置</span><select class="cause" data-tag-q="'+q.n+'" aria-label="第 '+q.n+' 题错因">'+cause+'</select><label class="tag"><input type="checkbox" data-tag-q="'+q.n+'" data-tag="wrong" aria-label="第 '+q.n+' 题标记为错题"'+(t.wrong?' checked':'')+'>错题</label><label class="tag"><input type="checkbox" data-tag-q="'+q.n+'" data-tag="mastered" aria-label="第 '+q.n+' 题标记为已掌握"'+(t.mastered?' checked':'')+'>已掌握</label></div></div><p class="sentence" lang="en">'+escape(q.text)+'</p><label class="answer-label" for="answer'+q.n+'">自己的译文（可选）</label><textarea class="answer-input" id="answer'+q.n+'" data-answer="'+q.n+'" placeholder="在这里填写自己的翻译">'+escape(t.text||'')+'</textarea></div>'
     }).join(''):'<p class="empty">这个筛选下没有题目。可切换筛选或取消屏蔽已掌握。</p>';
+    if(window.ArticleNotes)window.ArticleNotes.refresh();
   }
   year.addEventListener('change',function(){render();var u=new URL(location.href);u.searchParams.set('year',year.value);history.replaceState(null,'',u)});
   document.querySelectorAll('[data-filter]').forEach(function(b){b.addEventListener('click',function(){filter=b.dataset.filter;if(filter==='mastered')hideMaster=false;render()})});

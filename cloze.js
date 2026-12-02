@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  var data=window.CLOZE_DATA, answerKey='kyeng.cloze.v1', tagKey='kyeng.cloze.tags.v1', store={}, tags={}, filter='all', hideMaster=false;
+  var data=window.CLOZE_DATA, answerKey='kyeng.cloze.v1', tagKey='kyeng.cloze.tags.v1', store={}, tags={}, filter='all', hideMaster=false, revealed={};
   try{store=JSON.parse(localStorage.getItem(answerKey)||'{}')||{}}catch(e){}
   try{tags=JSON.parse(localStorage.getItem(tagKey)||'{}')||{}}catch(e){}
   var year=document.getElementById('year'),article=document.getElementById('article'),questions=document.getElementById('questions');
@@ -27,19 +27,21 @@
     article.innerHTML=d.paragraphs.map(function(p){return '<p>'+p.map(function(v){return typeof v==='string'?escape(v):'<button type="button" class="blank'+(answers[v.blank]?' done':'')+'" data-blank="'+v.blank+'" aria-label="跳转到第 '+v.blank+' 题">'+v.blank+'</button>'}).join('')+'</p>'}).join('');
     var visible=d.questions.filter(function(q){var t=getTags(d.year,q.n);return !(hideMaster&&t.mastered) && (filter==='all'||(filter==='undone'&&!answers[q.n])||(filter==='wrong'&&t.wrong)||(filter==='mastered'&&t.mastered))});
     questions.innerHTML=visible.length?visible.map(function(q){
-      var selected=answers[q.n],correct=selected===q.answer,t=getTags(d.year,q.n);
+      var selected=revealed[q.n],correct=selected===q.answer,t=getTags(d.year,q.n);
       var cause='<option value="">错因…</option>'+causes.map(function(c){return '<option'+(t.cause===c?' selected':'')+'>'+escape(c)+'</option>'}).join('');
       var options='ABCD'.split('').map(function(letter){var cls=selected?(letter===q.answer?' correct':(letter===selected?' wrong':'')):'';return '<button type="button" class="opt'+cls+'" data-q="'+q.n+'" data-choice="'+letter+'" aria-pressed="'+(selected===letter)+'"><span class="letter">'+letter+'</span><span>'+escape(q.options[letter])+'</span></button>'}).join('');
       var result=selected?'<p class="result'+(correct?'':' bad')+'">'+(correct?'✓ 回答正确':'✗ 回答错误')+' · 参考答案：'+q.answer+' '+escape(q.options[q.answer])+'</p>':'';
-      return '<div class="q" id="q'+q.n+'"><div class="qhead"><div class="qtitle"><span class="qnum">第 '+q.n+' 题</span><span class="qstatus">'+(selected?'已作答':'未作答')+'</span></div><div class="qactions"><span class="manual-label">手动设置</span><select class="cause" data-tag-q="'+q.n+'" aria-label="第 '+q.n+' 题错因">'+cause+'</select><label class="tag"><input type="checkbox" data-tag-q="'+q.n+'" data-tag="wrong" aria-label="第 '+q.n+' 题标记为错题"'+(t.wrong?' checked':'')+'>错题</label><label class="tag"><input type="checkbox" data-tag-q="'+q.n+'" data-tag="mastered" aria-label="第 '+q.n+' 题标记为已掌握"'+(t.mastered?' checked':'')+'>已掌握</label></div></div><div class="opts" role="group" aria-label="第 '+q.n+' 题选项">'+options+'</div>'+result+'</div>'
+      return '<div class="q" id="q'+q.n+'"><div class="qhead"><div class="qtitle"><span class="qnum">第 '+q.n+' 题</span><span class="qstatus">'+(answers[q.n]?'已作答':'未作答')+'</span></div><div class="qactions"><span class="manual-label">手动设置</span><select class="cause" data-tag-q="'+q.n+'" aria-label="第 '+q.n+' 题错因">'+cause+'</select><label class="tag"><input type="checkbox" data-tag-q="'+q.n+'" data-tag="wrong" aria-label="第 '+q.n+' 题标记为错题"'+(t.wrong?' checked':'')+'>错题</label><label class="tag"><input type="checkbox" data-tag-q="'+q.n+'" data-tag="mastered" aria-label="第 '+q.n+' 题标记为已掌握"'+(t.mastered?' checked':'')+'>已掌握</label></div></div><div class="opts" role="group" aria-label="第 '+q.n+' 题选项">'+options+'</div>'+result+'</div>'
     }).join(''):'<p class="empty">这个筛选下没有题目。可切换筛选或取消屏蔽已掌握。</p>';
+    if(window.ArticleNotes)window.ArticleNotes.refresh();
   }
-  year.addEventListener('change',function(){render();var u=new URL(location.href);u.searchParams.set('year',year.value);history.replaceState(null,'',u)});
-  document.querySelectorAll('[data-filter]').forEach(function(b){b.addEventListener('click',function(){filter=b.dataset.filter;if(filter==='mastered')hideMaster=false;render()})});
-  document.getElementById('hide-master').addEventListener('change',function(e){hideMaster=e.target.checked;if(hideMaster&&filter==='mastered')filter='all';render()});
+  year.addEventListener('change',function(){revealed={};render();var u=new URL(location.href);u.searchParams.set('year',year.value);history.replaceState(null,'',u)});
+  document.querySelectorAll('[data-filter]').forEach(function(b){b.addEventListener('click',function(){filter=b.dataset.filter;revealed={};if(filter==='mastered')hideMaster=false;render()})});
+  document.getElementById('hide-master').addEventListener('change',function(e){hideMaster=e.target.checked;revealed={};if(hideMaster&&filter==='mastered')filter='all';render()});
   article.addEventListener('click',function(e){var t=e.target.closest('[data-blank]');if(!t)return;var n=t.dataset.blank;if(!document.getElementById('q'+n)){filter='all';hideMaster=false;render()}document.getElementById('q'+n).scrollIntoView({behavior:'smooth',block:'start'})});
-  questions.addEventListener('click',function(e){var t=e.target.closest('[data-choice]');if(!t)return;var y=year.value,n=t.dataset.q;store[y]=store[y]||{};store[y][n]=t.dataset.choice;var d=data.find(function(x){return x.year===+y});if(t.dataset.choice!==d.questions[+n-1].answer){editableTags(y,n).wrong=true;save(tagKey,tags)}save(answerKey,store);render();var replacement=questions.querySelector('[data-q="'+n+'"][data-choice="'+t.dataset.choice+'"]');if(replacement)replacement.focus({preventScroll:true})});
+  questions.addEventListener('click',function(e){var t=e.target.closest('[data-choice]');if(!t)return;var y=year.value,n=t.dataset.q;store[y]=store[y]||{};store[y][n]=t.dataset.choice;revealed[n]=t.dataset.choice;var d=data.find(function(x){return x.year===+y});if(t.dataset.choice!==d.questions[+n-1].answer){editableTags(y,n).wrong=true;save(tagKey,tags)}save(answerKey,store);render();var replacement=questions.querySelector('[data-q="'+n+'"][data-choice="'+t.dataset.choice+'"]');if(replacement)replacement.focus({preventScroll:true})});
   questions.addEventListener('change',function(e){var el=e.target,n=el.dataset.tagQ;if(!n)return;var t=editableTags(year.value,n);if(el.dataset.tag)t[el.dataset.tag]=el.checked;else if(el.classList.contains('cause'))t.cause=el.value;save(tagKey,tags);render();var selector=el.dataset.tag?'[data-tag-q="'+n+'"][data-tag="'+el.dataset.tag+'"]':'select[data-tag-q="'+n+'"]';var replacement=questions.querySelector(selector);if(replacement)replacement.focus({preventScroll:true})});
-  document.getElementById('reset').addEventListener('click',function(){if(confirm('确定清除 '+year.value+' 年的作答选项并重做吗？「错题」、错因和「已掌握」标记会保留。')){delete store[year.value];save(answerKey,store);render()}});
+  document.getElementById('redo').addEventListener('click',function(){revealed={};render()});
+  document.getElementById('reset').addEventListener('click',function(){if(confirm('确定清除 '+year.value+' 年的作答选项并重做吗？「错题」、错因和「已掌握」标记会保留。')){delete store[year.value];revealed={};save(answerKey,store);render()}});
   render();
 })();
