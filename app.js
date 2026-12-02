@@ -27,7 +27,7 @@
   }
   // 完形练习与现有阅读记录分开，保留原有统计和同步逻辑。
   // 阅读文章的划词高亮与批注，不更改原有错题记录。
-  if(document.querySelector('.ptext p')){var notesScript=document.createElement('script');notesScript.src='annotations.js?v=3';document.body.appendChild(notesScript);}
+  if(document.querySelector('.reading-block .ptext p')){var notesScript=document.createElement('script');notesScript.src='annotations.js?v=4';document.body.appendChild(notesScript);var readScript=document.createElement('script');readScript.src='reading-articles.js?v=1';document.body.appendChild(readScript);}
   var toc=document.querySelector('.toc');
   if(toc&&!document.getElementById('cloze-link')){var link=document.createElement('a');link.id='cloze-link';link.className='toc-ch';link.href='cloze.html';link.textContent='📝 完形填空 · 2007–2026';toc.insertBefore(link,toc.firstChild);}
   if(toc&&!document.getElementById('translation-link')){var tr=document.createElement('a');tr.id='translation-link';tr.className='toc-ch';tr.href='translation.html';tr.textContent='✍️ 英译汉 Part C · 2007–2026';toc.insertBefore(tr,toc.firstChild);}
