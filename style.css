@@ -150,3 +150,23 @@ ul.traps{list-style:none;padding:0;margin:4px 0}ul.traps li{display:flex;gap:8px
 .toolbar .stat b{color:var(--ink);font-weight:600}
 .text-h.hide,details.passage.hide{display:none}
 .pstat{display:none}@media (max-width:900px){.pstat{display:block;font-size:13px;color:var(--mute);margin:-6px 0 14px}.pstat b{color:var(--ink)}.toolbar .stat{display:none}}
+
+/* 阅读：同一篇文章和对应错题并排，窄屏按阅读顺序上下排列。 */
+body.reading-split .content{max-width:calc(var(--side) + 1440px)}
+body.reading-split .content>*{max-width:1360px}
+.reading-block{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start;margin:0 auto 24px}
+.reading-block.hide{display:none}
+.reading-block>.text-h{grid-column:1/-1;min-width:0}
+.reading-block>.passage{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;min-width:0;width:100%;margin:0}
+.reading-block>.passage:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.reading-questions{min-width:0}
+.reading-questions>.q{margin:0 0 16px;max-width:none}
+.reading-questions .stem,.reading-questions .opt-body,.reading-questions .expl{overflow-wrap:anywhere}
+.reading-questions .rw{display:block;max-width:100%;overflow-x:auto}
+@media(max-width:900px){
+ .reading-block{grid-template-columns:minmax(0,1fr);gap:0}
+ .reading-block>.text-h{grid-column:auto}
+ .reading-block>.passage{position:static;max-height:none;overflow:visible;margin-bottom:16px}
+}
+.reading-questions .q-acts{flex-wrap:wrap}
+.reading-questions .chip{white-space:nowrap}

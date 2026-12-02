@@ -6,6 +6,25 @@
   function done(id){return !!(store.d[id]||store.m[id]||store.w[id]);}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
   var root=document.documentElement,body=document.body;
+  // 将同一篇原文与它后面的阅读题组合；不改题目、题号或进度数据。
+  document.querySelectorAll('main.content > section.text-h').forEach(function(heading){
+    var passage=heading.nextElementSibling;
+    if(!passage||!passage.matches('details.passage'))return;
+    var items=[],next=passage.nextElementSibling;
+    while(next&&next.matches('article.q')){items.push(next);next=next.nextElementSibling;}
+    if(!items.length)return;
+    var block=document.createElement('section'),questions=document.createElement('div');
+    block.className='reading-block';questions.className='reading-questions';
+    passage.setAttribute('tabindex','0');
+    passage.setAttribute('aria-label',(heading.textContent.trim()||'阅读')+'原文，可滚动');
+    heading.parentNode.insertBefore(block,heading);block.appendChild(heading);block.appendChild(passage);block.appendChild(questions);
+    items.forEach(function(q){questions.appendChild(q);});
+    body.classList.add('reading-split');
+  });
+  // 原有错题链接中的 #qXX 仍应定位到对应题目。
+  if(location.hash&&document.getElementById(location.hash.slice(1))){
+    requestAnimationFrame(function(){document.getElementById(location.hash.slice(1)).scrollIntoView();});
+  }
   // 完形练习与现有阅读记录分开，保留原有统计和同步逻辑。
   var toc=document.querySelector('.toc');
   if(toc&&!document.getElementById('cloze-link')){var link=document.createElement('a');link.id='cloze-link';link.className='toc-ch';link.href='cloze.html';link.textContent='📝 完形填空 · 2007–2026';toc.insertBefore(link,toc.firstChild);}
@@ -104,8 +123,13 @@
       if(f==='undone')h=done(id);else if(f==='wrong')h=!store.w[id];
       if(hm&&store.m[id])h=true;
       a.classList.toggle('hide',h);if(!h)shown++;});
-    // 某篇文章下的题全被隐藏时，连同原文一起收起
-    document.querySelectorAll('section.text-h').forEach(function(sec){var els=[],n=sec.nextElementSibling;
+    // 某篇文章下的题全被隐藏时，连同原文一起收起。
+    document.querySelectorAll('.reading-block').forEach(function(block){
+      var qs=block.querySelectorAll('article.q[data-qid]'),visible=Array.prototype.some.call(qs,function(q){return !q.classList.contains('hide');});
+      block.classList.toggle('hide',qs.length>0&&!visible);
+    });
+    // 没有独立原文的 Part B 沿用原本的筛选逻辑。
+    document.querySelectorAll('section.text-h').forEach(function(sec){if(sec.closest('.reading-block'))return;var els=[],n=sec.nextElementSibling;
       while(n&&!(n.matches('section.text-h')||n.matches('p.empty')||n.matches('nav.pager'))){els.push(n);n=n.nextElementSibling;}
       var qs=els.filter(function(x){return x.matches('article.q');}),vis=qs.some(function(x){return !x.classList.contains('hide');});
       var hide=qs.length>0&&!vis;sec.classList.toggle('hide',hide);els.forEach(function(x){if(x.matches('details.passage'))x.classList.toggle('hide',hide);});});
